@@ -50,14 +50,17 @@
   <header class="border-b-2 border-amber-900/40 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3">
-        <div class="p-2 bg-amber-900/30 border border-amber-600/40 rounded-lg">
+        <div class="p-2 bg-amber-900/30 border border-amber-600/40 rounded-lg animate-pulse">
           <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
         </div>
         <div>
-          <h1 class="font-rpg-title text-lg sm:text-xl font-bold tracking-wider text-amber-500">LA ERA POSTERIOR</h1>
-          <p class="text-xs text-slate-400 font-mono">DM Companion: Compendio de Runas Divinas de Apex v1.2</p>
+          <h1 class="font-rpg-title text-lg sm:text-xl font-bold tracking-wider text-amber-500 flex items-center gap-2">
+            LA ERA POSTERIOR 
+            <span id="connection-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-red-900/40 text-red-400 border border-red-800/50">Conectando...</span>
+          </h1>
+          <p class="text-xs text-slate-400 font-mono">Compendio de Runas Divinas de Apex — Sincronización Multijugador Activa</p>
         </div>
       </div>
       
@@ -117,8 +120,11 @@
           <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
-          Mesa de Campeones (Tracker)
+          Mesa de Campeones (Sincronizado)
         </h3>
+        
+        <!-- Status Messages inside Sidebar -->
+        <div id="status-container" class="hidden mb-3 p-2.5 rounded-lg text-xs font-semibold text-center border"></div>
         
         <!-- Add Player Character Form -->
         <form id="pc-form" class="space-y-3 mb-5" onsubmit="addCharacter(event)">
@@ -151,7 +157,7 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-md shadow-amber-900/20">
+          <button type="submit" id="add-btn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-md shadow-amber-900/20 disabled:opacity-50">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
             </svg>
@@ -161,11 +167,13 @@
 
         <!-- Characters List -->
         <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1" id="party-list">
-          <!-- Injected via JS -->
+          <div class="text-center py-6 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
+            Iniciando sesión en la nube...
+          </div>
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 text-center">
-          Haz clic en las cargas o marcas de tus jugadores para llevar el ritmo del combate en tiempo real.
+          Cada cambio que realices aquí se actualizará de forma instantánea para ti y todos tus jugadores.
         </div>
       </div>
 
@@ -176,12 +184,98 @@
     <p>© 2026 Campaña D&D 5e - "La Era Posterior". Creado por un Maestro de Calabozo para Campeones del Destino.</p>
   </footer>
 
-  <script>
+  <!-- Firebase Modular Imports -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Global variables inject fallbacks safely
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+      apiKey: "",
+      authDomain: "dnd-campaign-runes.firebaseapp.com",
+      projectId: "dnd-campaign-runes",
+      storageBucket: "dnd-campaign-runes.appspot.com",
+      messagingSenderId: "123456789",
+      appId: "1:1234:web:1234"
+    };
+    
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'campana-la-era-posterior';
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
     let currentPath = 'precision';
     let globalLevel = 1;
-    
-    // Default list starts completely empty as requested
     let characters = [];
+    let currentUser = null;
+    let charactersUnsubscribe = null;
+
+    // Database Reference for Synchronized Characters (RULE 1)
+    let charactersCollectionRef = null;
+
+    // Authentication Setup (RULE 3)
+    const initAuth = async () => {
+      try {
+        if (initialAuthToken) {
+          await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (error) {
+        console.error("Error de autenticación:", error);
+        showStatus("Error de conexión. Reintentando...", "red");
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        const badge = document.getElementById('connection-badge');
+        badge.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-900/40 text-emerald-400 border border-emerald-800/50";
+        badge.innerText = "🟢 Sincronizado";
+
+        // Setup Strict Collection Path (RULE 1)
+        charactersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'characters');
+        
+        // Start Listening to Database Changes (RULE 2 - Simple query, no orderBy)
+        subscribeToCharacters();
+      } else {
+        initAuth();
+      }
+    });
+
+    function showStatus(message, color) {
+      const el = document.getElementById('status-container');
+      el.innerText = message;
+      el.className = `mb-3 p-2.5 rounded-lg text-xs font-semibold text-center border bg-${color}-950/40 text-${color}-400 border-${color}-800/50`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    // Subscribe to Firebase Cloud Updates
+    function subscribeToCharacters() {
+      if (charactersUnsubscribe) charactersUnsubscribe();
+
+      // Listen for changes in real-time
+      charactersUnsubscribe = onSnapshot(charactersCollectionRef, (snapshot) => {
+        characters = [];
+        snapshot.forEach((doc) => {
+          characters.push({ id: doc.id, ...doc.data() });
+        });
+
+        // Sort in memory to keep order consistent across all screens (RULE 2)
+        characters.sort((a, b) => a.name.localeCompare(b.name));
+
+        renderParty();
+      }, (error) => {
+        console.error("Error al escuchar personajes:", error);
+        showStatus("Error al cargar datos en tiempo real.", "red");
+      });
+    }
 
     const runesData = {
       precision: {
@@ -414,6 +508,7 @@
       });
       renderRunes();
     }
+    window.switchTab = switchTab;
 
     function getColorCode(path) {
       if (path === 'precision') return 'amber';
@@ -435,6 +530,7 @@
       });
       renderRunes();
     }
+    window.setGlobalLevel = setGlobalLevel;
 
     function interpolateText(text, scaleData) {
       return text.replace(/{(\w+)}/g, (match, key) => {
@@ -507,8 +603,14 @@
       return null;
     }
 
-    function addCharacter(e) {
+    // Add Character with Cloud Sync
+    async function addCharacter(e) {
       e.preventDefault();
+      if (!currentUser) {
+        showStatus("No conectado a la red divina aún.", "red");
+        return;
+      }
+
       const nameInput = document.getElementById('pc-name');
       const runeSelect = document.getElementById('pc-rune');
       const name = nameInput.value.trim();
@@ -527,31 +629,53 @@
         trackingLabel = 'Almas';
       }
 
-      characters.push({
-        id: Date.now().toString(),
-        name: name,
-        runeId: runeId,
-        charges: 0,
-        maxCharges: maxC,
-        trackingLabel: trackingLabel
-      });
-
-      nameInput.value = '';
-      renderParty();
+      try {
+        // Write Directly to Shared Firestore Database (RULE 1)
+        await addDoc(charactersCollectionRef, {
+          name: name,
+          runeId: runeId,
+          charges: 0,
+          maxCharges: maxC,
+          trackingLabel: trackingLabel,
+          createdAt: Date.now()
+        });
+        nameInput.value = '';
+      } catch (err) {
+        console.error("Error al guardar personaje:", err);
+        showStatus("Error al guardar en la nube.", "red");
+      }
     }
+    window.addCharacter = addCharacter;
 
-    function removeCharacter(id) {
-      characters = characters.filter(c => c.id !== id);
-      renderParty();
+    // Delete Character with Cloud Sync
+    async function removeCharacter(id) {
+      if (!currentUser) return;
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
+        await deleteDoc(docRef);
+      } catch (err) {
+        console.error("Error al borrar:", err);
+      }
     }
+    window.removeCharacter = removeCharacter;
 
-    function updateCharges(id, amount) {
+    // Update Charges with Cloud Sync (Atomic Updates)
+    async function updateCharges(id, amount) {
+      if (!currentUser) return;
       const char = characters.find(c => c.id === id);
       if (!char) return;
-      char.charges = Math.max(0, Math.min(char.maxCharges, char.charges + amount));
-      renderParty();
-    }
 
+      const newCharges = Math.max(0, Math.min(char.maxCharges, char.charges + amount));
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
+        await updateDoc(docRef, { charges: newCharges });
+      } catch (err) {
+        console.error("Error al actualizar cargas:", err);
+      }
+    }
+    window.updateCharges = updateCharges;
+
+    // Render local view (automatically triggered by real-time listener)
     function renderParty() {
       const list = document.getElementById('party-list');
       list.innerHTML = '';
@@ -559,7 +683,7 @@
       if (characters.length === 0) {
         list.innerHTML = `
           <div class="text-center py-6 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
-            No hay campeones vinculados. Añade uno arriba para trackear el combate.
+            No hay campeones vinculados. Añade uno arriba para iniciar el combate compartido.
           </div>
         `;
         return;
@@ -598,13 +722,14 @@
       });
     }
 
-    window.onload = function() {
+    // Startup
+    window.addEventListener('load', () => {
       switchTab('precision');
       setGlobalLevel(1);
-      renderParty();
-    };
+    });
   </script>
 </body>
 </html>
 
-```
+
+
