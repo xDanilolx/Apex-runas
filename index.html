@@ -50,7 +50,7 @@
   <header class="border-b-2 border-amber-900/40 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
       <div class="flex items-center gap-3">
-        <div class="p-2 bg-amber-900/30 border border-amber-600/40 rounded-lg animate-pulse">
+        <div class="p-2 bg-amber-900/30 border border-amber-600/40 rounded-lg">
           <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
           </svg>
@@ -58,20 +58,30 @@
         <div>
           <h1 class="font-rpg-title text-lg sm:text-xl font-bold tracking-wider text-amber-500 flex items-center gap-2">
             LA ERA POSTERIOR 
-            <span id="connection-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-red-900/40 text-red-400 border border-red-800/50">Conectando...</span>
+            <span id="connection-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-900/30 text-amber-400 border border-amber-800/30">🟢 Guardado Local</span>
           </h1>
-          <p class="text-xs text-slate-400 font-mono">Compendio de Runas Divinas de Apex — Sincronización Multijugador Activa</p>
+          <p class="text-xs text-slate-400 font-mono">Compendio de Runas Divinas de Apex v1.3</p>
         </div>
       </div>
       
-      <!-- GLOBAL LEVEL FILTER -->
-      <div class="flex items-center gap-2 bg-slate-900/90 p-1 border border-slate-800 rounded-lg shadow-inner">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2">Escala Global:</span>
-        <div class="inline-flex rounded-md shadow-sm" id="global-level-selector">
-          <button onclick="setGlobalLevel(1)" id="lvl-btn-1" class="px-3 py-1 text-xs font-bold rounded-l-md bg-amber-600 text-white transition-all">Niv 1-4</button>
-          <button onclick="setGlobalLevel(5)" id="lvl-btn-5" class="px-3 py-1 text-xs font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 5-10</button>
-          <button onclick="setGlobalLevel(11)" id="lvl-btn-11" class="px-3 py-1 text-xs font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 11-16</button>
-          <button onclick="setGlobalLevel(17)" id="lvl-btn-17" class="px-3 py-1 text-xs font-bold rounded-r-md bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 17-20</button>
+      <div class="flex items-center gap-3">
+        <!-- CLOUD CONFIG BUTTON -->
+        <button onclick="toggleCloudModal()" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-400 hover:text-amber-500 transition-all" title="Configurar Enlace en la Nube">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <!-- GLOBAL LEVEL FILTER -->
+        <div class="flex items-center gap-2 bg-slate-900/90 p-1 border border-slate-800 rounded-lg shadow-inner">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 hidden sm:inline">Escala:</span>
+          <div class="inline-flex rounded-md shadow-sm" id="global-level-selector">
+            <button onclick="setGlobalLevel(1)" id="lvl-btn-1" class="px-3 py-1 text-xs font-bold rounded-l-md bg-amber-600 text-white transition-all">Niv 1-4</button>
+            <button onclick="setGlobalLevel(5)" id="lvl-btn-5" class="px-3 py-1 text-xs font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 5-10</button>
+            <button onclick="setGlobalLevel(11)" id="lvl-btn-11" class="px-3 py-1 text-xs font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 11-16</button>
+            <button onclick="setGlobalLevel(17)" id="lvl-btn-17" class="px-3 py-1 text-xs font-bold rounded-r-md bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all">Niv 17-20</button>
+          </div>
         </div>
       </div>
     </div>
@@ -120,7 +130,7 @@
           <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
-          Mesa de Campeones (Sincronizado)
+          Mesa de Campeones
         </h3>
         
         <!-- Status Messages inside Sidebar -->
@@ -157,7 +167,7 @@
               </select>
             </div>
           </div>
-          <button type="submit" id="add-btn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-md shadow-amber-900/20 disabled:opacity-50">
+          <button type="submit" id="add-btn" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-md shadow-amber-900/20">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
             </svg>
@@ -168,112 +178,164 @@
         <!-- Characters List -->
         <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1" id="party-list">
           <div class="text-center py-6 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
-            Iniciando sesión en la nube...
+            Cargando tablero...
           </div>
         </div>
 
         <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 text-center">
-          Cada cambio que realices aquí se actualizará de forma instantánea para ti y todos tus jugadores.
+          Los cambios se guardan automáticamente. Activa el modo nube para compartir la pantalla con tus jugadores.
         </div>
       </div>
 
     </div>
   </main>
 
+  <!-- CLOUD SYNC CONFIG MODAL -->
+  <div id="cloud-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-amber-900/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+      <button onclick="toggleCloudModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <h3 class="font-rpg-title text-lg font-bold text-amber-500 mb-2 flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+        </svg>
+        Espejo de Enlace (Sincronización en la Nube)
+      </h3>
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        ¿Quieres que tus jugadores vean tus actualizaciones en tiempo real y puedan tocar sus cargas desde sus propios teléfonos? Sigue estos pasos para activar tu enlace divino:
+      </p>
+
+      <div class="space-y-3 text-xs text-slate-300 mb-5 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+        <p><strong>1.</strong> Entra a <a href="https://console.firebase.google.com" target="_blank" class="text-amber-400 underline font-semibold">Firebase Console</a> y crea un proyecto gratuito.</p>
+        <p><strong>2.</strong> Crea una base de datos **Firestore** en modo prueba.</p>
+        <p><strong>3.</strong> Copia tu **Firebase SDK Config** (objeto JSON con tu apiKey, projectId, etc.) y pégalo aquí abajo:</p>
+      </div>
+
+      <textarea id="cloud-config-input" rows="6" placeholder='{&#10;  "apiKey": "AIzaSy...",&#10;  "authDomain": "...",&#10;  "projectId": "...",&#10;  ...&#10;}' class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400 focus:outline-none focus:border-amber-600 transition-all mb-4"></textarea>
+
+      <div class="flex gap-2 justify-end">
+        <button onclick="clearCloudConfig()" class="px-4 py-2 bg-red-950/40 border border-red-800/30 text-red-400 hover:bg-red-950/60 font-bold text-xs rounded-lg transition-all">
+          Desconectar Nube (Modo Local)
+        </button>
+        <button onclick="saveCloudConfig()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-lg transition-all">
+          Vincular y Conectar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="mt-auto border-t border-slate-900 bg-slate-950 text-center py-4 px-4 text-xs text-slate-500">
     <p>© 2026 Campaña D&D 5e - "La Era Posterior". Creado por un Maestro de Calabozo para Campeones del Destino.</p>
   </footer>
 
-  <!-- Firebase Modular Imports -->
+  <!-- App Core Script (Dynamic Local / Firebase engine) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Global variables inject fallbacks safely
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-      apiKey: "",
-      authDomain: "dnd-campaign-runes.firebaseapp.com",
-      projectId: "dnd-campaign-runes",
-      storageBucket: "dnd-campaign-runes.appspot.com",
-      messagingSenderId: "123456789",
-      appId: "1:1234:web:1234"
-    };
-    
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'campana-la-era-posterior';
-    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
+    // Application state
     let currentPath = 'precision';
     let globalLevel = 1;
     let characters = [];
-    let currentUser = null;
-    let charactersUnsubscribe = null;
-
-    // Database Reference for Synchronized Characters (RULE 1)
+    
+    // Cloud state
+    let isCloudMode = false;
+    let db = null;
+    let auth = null;
+    let cloudUnsubscribe = null;
     let charactersCollectionRef = null;
 
-    // Authentication Setup (RULE 3)
-    const initAuth = async () => {
-      try {
-        if (initialAuthToken) {
-          await signInWithCustomToken(auth, initialAuthToken);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (error) {
-        console.error("Error de autenticación:", error);
-        showStatus("Error de conexión. Reintentando...", "red");
-      }
-    };
+    const appId = 'campana-la-era-posterior';
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        currentUser = user;
-        const badge = document.getElementById('connection-badge');
-        badge.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-900/40 text-emerald-400 border border-emerald-800/50";
-        badge.innerText = "🟢 Sincronizado";
+    // UI elements references
+    const badge = document.getElementById('connection-badge');
 
-        // Setup Strict Collection Path (RULE 1)
-        charactersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'characters');
-        
-        // Start Listening to Database Changes (RULE 2 - Simple query, no orderBy)
-        subscribeToCharacters();
+    // Load Local Storage initially to guarantee instant loads
+    function loadLocalCharacters() {
+      const stored = localStorage.getItem('dnd_runes_party_data');
+      if (stored) {
+        characters = JSON.parse(stored);
       } else {
-        initAuth();
+        characters = [];
       }
-    });
-
-    function showStatus(message, color) {
-      const el = document.getElementById('status-container');
-      el.innerText = message;
-      el.className = `mb-3 p-2.5 rounded-lg text-xs font-semibold text-center border bg-${color}-950/40 text-${color}-400 border-${color}-800/50`;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 5000);
+      renderParty();
     }
 
-    // Subscribe to Firebase Cloud Updates
-    function subscribeToCharacters() {
-      if (charactersUnsubscribe) charactersUnsubscribe();
+    function saveLocalCharacters() {
+      localStorage.setItem('dnd_runes_party_data', JSON.stringify(characters));
+    }
 
-      // Listen for changes in real-time
-      charactersUnsubscribe = onSnapshot(charactersCollectionRef, (snapshot) => {
+    // Try starting Cloud Database dynamically if credentials exist
+    function initDatabaseSync() {
+      // Prioritize explicit user configuration pasted in settings, fallback to canvas injection if available
+      let rawConfig = localStorage.getItem('dnd_runes_firebase_config');
+      
+      if (!rawConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+        rawConfig = __firebase_config;
+      }
+
+      if (rawConfig) {
+        try {
+          const config = JSON.parse(rawConfig);
+          // Simple validation check before attempting initialization
+          if (config && config.apiKey && config.projectId) {
+            const app = initializeApp(config);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            
+            badge.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-purple-900/40 text-purple-400 border border-purple-800/50";
+            badge.innerText = "⚡ Conectando Nube...";
+
+            signInAnonymously(auth).then((cred) => {
+              isCloudMode = true;
+              badge.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-900/40 text-emerald-400 border border-emerald-800/50";
+              badge.innerText = "🌐 Sincronizado";
+              
+              charactersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'characters');
+              subscribeToCloudData();
+            }).catch(err => {
+              console.warn("Auth error, switching back to offline-first safety mode.", err);
+              switchToLocalMode();
+            });
+            return;
+          }
+        } catch (e) {
+          console.error("Failed to parse Cloud credentials, using local mode.", e);
+        }
+      }
+      switchToLocalMode();
+    }
+
+    function switchToLocalMode() {
+      isCloudMode = false;
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      badge.className = "inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-900/30 text-amber-400 border border-amber-800/30";
+      badge.innerText = "🟢 Guardado Local";
+      loadLocalCharacters();
+    }
+
+    // Listen to real-time changes if in Cloud Mode
+    function subscribeToCloudData() {
+      if (cloudUnsubscribe) cloudUnsubscribe();
+      
+      cloudUnsubscribe = onSnapshot(charactersCollectionRef, (snapshot) => {
         characters = [];
         snapshot.forEach((doc) => {
           characters.push({ id: doc.id, ...doc.data() });
         });
-
-        // Sort in memory to keep order consistent across all screens (RULE 2)
-        characters.sort((a, b) => a.name.localeCompare(b.name));
-
+        characters.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         renderParty();
-      }, (error) => {
-        console.error("Error al escuchar personajes:", error);
-        showStatus("Error al cargar datos en tiempo real.", "red");
+      }, (err) => {
+        console.warn("Firestore access issues. Falling back to safe offline state.", err);
+        switchToLocalMode();
       });
     }
 
@@ -594,23 +656,9 @@
       });
     }
 
-    function getRuneDetails(runeId) {
-      const paths = ['precision', 'brujeria', 'valor', 'dominacion'];
-      for (let p of paths) {
-        const found = runesData[p].runes.find(r => r.id === runeId);
-        if (found) return { rune: found, path: p };
-      }
-      return null;
-    }
-
-    // Add Character with Cloud Sync
+    // Characters actions & logic
     async function addCharacter(e) {
       e.preventDefault();
-      if (!currentUser) {
-        showStatus("No conectado a la red divina aún.", "red");
-        return;
-      }
-
       const nameInput = document.getElementById('pc-name');
       const runeSelect = document.getElementById('pc-rune');
       const name = nameInput.value.trim();
@@ -629,53 +677,68 @@
         trackingLabel = 'Almas';
       }
 
-      try {
-        // Write Directly to Shared Firestore Database (RULE 1)
-        await addDoc(charactersCollectionRef, {
-          name: name,
-          runeId: runeId,
-          charges: 0,
-          maxCharges: maxC,
-          trackingLabel: trackingLabel,
-          createdAt: Date.now()
-        });
-        nameInput.value = '';
-      } catch (err) {
-        console.error("Error al guardar personaje:", err);
-        showStatus("Error al guardar en la nube.", "red");
+      const newChar = {
+        name: name,
+        runeId: runeId,
+        charges: 0,
+        maxCharges: maxC,
+        trackingLabel: trackingLabel,
+        createdAt: Date.now()
+      };
+
+      if (isCloudMode) {
+        try {
+          await addDoc(charactersCollectionRef, newChar);
+        } catch (err) {
+          showStatus("Error al guardar en la nube. Usando guardado local temporal.", "red");
+        }
+      } else {
+        newChar.id = Date.now().toString();
+        characters.push(newChar);
+        saveLocalCharacters();
+        renderParty();
       }
+
+      nameInput.value = '';
     }
     window.addCharacter = addCharacter;
 
-    // Delete Character with Cloud Sync
     async function removeCharacter(id) {
-      if (!currentUser) return;
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
-        await deleteDoc(docRef);
-      } catch (err) {
-        console.error("Error al borrar:", err);
+      if (isCloudMode) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
+          await deleteDoc(docRef);
+        } catch (err) {
+          console.error("Error al borrar en nube:", err);
+        }
+      } else {
+        characters = characters.filter(c => c.id !== id);
+        saveLocalCharacters();
+        renderParty();
       }
     }
     window.removeCharacter = removeCharacter;
 
-    // Update Charges with Cloud Sync (Atomic Updates)
     async function updateCharges(id, amount) {
-      if (!currentUser) return;
       const char = characters.find(c => c.id === id);
       if (!char) return;
-
       const newCharges = Math.max(0, Math.min(char.maxCharges, char.charges + amount));
-      try {
-        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
-        await updateDoc(docRef, { charges: newCharges });
-      } catch (err) {
-        console.error("Error al actualizar cargas:", err);
+
+      if (isCloudMode) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'characters', id);
+          await updateDoc(docRef, { charges: newCharges });
+        } catch (err) {
+          console.error("Error al actualizar en nube:", err);
+        }
+      } else {
+        char.charges = newCharges;
+        saveLocalCharacters();
+        renderParty();
       }
     }
     window.updateCharges = updateCharges;
 
-    // Render local view (automatically triggered by real-time listener)
     function renderParty() {
       const list = document.getElementById('party-list');
       list.innerHTML = '';
@@ -683,7 +746,7 @@
       if (characters.length === 0) {
         list.innerHTML = `
           <div class="text-center py-6 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
-            No hay campeones vinculados. Añade uno arriba para iniciar el combate compartido.
+            No hay campeones vinculados. Añade uno arriba para iniciar el combate.
           </div>
         `;
         return;
@@ -722,10 +785,55 @@
       });
     }
 
-    // Startup
+    // Modal & cloud config controls
+    function toggleCloudModal() {
+      const modal = document.getElementById('cloud-modal');
+      const input = document.getElementById('cloud-config-input');
+      modal.classList.toggle('hidden');
+      
+      if (!modal.classList.contains('hidden')) {
+        const stored = localStorage.getItem('dnd_runes_firebase_config');
+        if (stored) input.value = stored;
+      }
+    }
+    window.toggleCloudModal = toggleCloudModal;
+
+    function saveCloudConfig() {
+      const input = document.getElementById('cloud-config-input').value.trim();
+      if (!input) {
+        switchToLocalMode();
+        toggleCloudModal();
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(input);
+        if (parsed.apiKey && parsed.projectId) {
+          localStorage.setItem('dnd_runes_firebase_config', input);
+          toggleCloudModal();
+          initDatabaseSync();
+        } else {
+          alert("Ese JSON no parece tener los campos apiKey o projectId de Firebase.");
+        }
+      } catch (e) {
+        alert("JSON inválido. Por favor, asegúrate de copiar el objeto tal cual como te lo provee Firebase.");
+      }
+    }
+    window.saveCloudConfig = saveCloudConfig;
+
+    function clearCloudConfig() {
+      localStorage.removeItem('dnd_runes_firebase_config');
+      document.getElementById('cloud-config-input').value = '';
+      toggleCloudModal();
+      switchToLocalMode();
+    }
+    window.clearCloudConfig = clearCloudConfig;
+
+    // Load setup
     window.addEventListener('load', () => {
       switchTab('precision');
       setGlobalLevel(1);
+      initDatabaseSync();
     });
   </script>
 </body>
